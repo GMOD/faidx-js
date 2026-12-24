@@ -1,6 +1,12 @@
 const NEWLINE = 0x0a
 const CARRIAGE_RETURN = 0x0d
 const GREATER_THAN = 0x3e
+const SPACE = 0x20
+const TAB = 0x09
+
+// bytes at the end of a line that samtools does not count as bases
+const isTrailingBlank = (byte: number) =>
+  byte === SPACE || byte === TAB || byte === CARRIAGE_RETURN
 
 interface FastaRecord {
   name: string
@@ -46,7 +52,7 @@ export class FastaIndexTransform extends TransformStream<Uint8Array, string> {
     let isHeader = false
     let headerText = ''
     let lineLen = 0
-    let lastByte: number | undefined
+    let trailingBlanks = 0
 
     const addSequenceLine = (r: FastaRecord, bases: number, bytes: number) => {
       if (bases === 0) {
@@ -83,8 +89,7 @@ export class FastaIndexTransform extends TransformStream<Uint8Array, string> {
           .split(/\s+/)
         current = { name, offset, length: 0, lineBases: 0, lineBytes: 0 }
       } else {
-        // a trailing \r from a CRLF line ending is not a base
-        const bases = lineLen - (lastByte === CARRIAGE_RETURN ? 1 : 0)
+        const bases = lineLen - trailingBlanks
         if (current) {
           addSequenceLine(current, bases, lineBytes)
         } else if (bases > 0) {
@@ -98,7 +103,7 @@ export class FastaIndexTransform extends TransformStream<Uint8Array, string> {
       isHeader = false
       headerText = ''
       lineLen = 0
-      lastByte = undefined
+      trailingBlanks = 0
     }
 
     super({
@@ -117,7 +122,13 @@ export class FastaIndexTransform extends TransformStream<Uint8Array, string> {
                 stream: true,
               })
             }
-            lastByte = chunk[end - 1]
+            // only the end of the line is examined: looking at every byte of a
+            // long line costs far more than finding its newline
+            let last = end
+            while (last > i && isTrailingBlank(chunk[last - 1]!)) {
+              last--
+            }
+            trailingBlanks = end - last + (last === i ? trailingBlanks : 0)
             lineLen += end - i
           }
           if (nl === -1) {

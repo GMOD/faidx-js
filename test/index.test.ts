@@ -250,3 +250,12 @@ test('an already-aborted signal rejects without indexing', async () => {
     ),
   ).rejects.toThrow(/abort/i)
 })
+
+test('trailing spaces and tabs are not bases, as in samtools', async () => {
+  expect(await collectOutput('>s\nACGT \nACGT \n')).toBe('s\t8\t3\t4\t6\n')
+  expect(await collectOutput('>s\nACGT\t\r\nAC\r\n')).toBe('s\t6\t3\t4\t7\n')
+  expect(await collectOutput('>s\nACGT\n  \n>t\nAC\n')).toBe(
+    's\t4\t3\t4\t5\nt\t2\t14\t2\t3\n',
+  )
+  expect(await collectOutput('>s\nACGT\n  ')).toBe('s\t4\t3\t4\t5\n')
+})
