@@ -82,11 +82,10 @@ export class FastaIndexTransform extends TransformStream<Uint8Array, string> {
       offset += lineBytes
       if (isHeader) {
         emitCurrent(c)
-        // drop the leading '>', then take the first whitespace-delimited token
-        const [name = ''] = (headerText + decoder.decode())
-          .slice(1)
-          .trim()
-          .split(/\s+/)
+        // the name is the first token after the '>'. ASCII whitespace only, as
+        // in samtools: \s would also split on a no-break space
+        const header = (headerText + decoder.decode()).slice(1)
+        const name = /[^\t\v\f\r ]+/.exec(header)?.[0] ?? ''
         current = { name, offset, length: 0, lineBases: 0, lineBytes: 0 }
       } else {
         const bases = lineLen - trailingBlanks

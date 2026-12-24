@@ -259,3 +259,13 @@ test('trailing spaces and tabs are not bases, as in samtools', async () => {
   )
   expect(await collectOutput('>s\nACGT\n  ')).toBe('s\t4\t3\t4\t5\n')
 })
+
+test('a name ends only at ascii whitespace, as in samtools', async () => {
+  // no-break space and ideographic space are part of the name
+  expect(await collectOutput('>a\u00a0b x\nAC\n')).toBe(
+    'a\u00a0b\t2\t8\t2\t3\n',
+  )
+  expect(await collectOutput('>a\u3000b\tx\nAC\n')).toBe(
+    'a\u3000b\t2\t9\t2\t3\n',
+  )
+})
