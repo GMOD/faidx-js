@@ -1,3 +1,19 @@
+## [3.1.1](https://github.com/GMOD/faidx-js/compare/v3.1.0...v3.1.1) (2026-12-26)
+
+### Bug Fixes
+
+- Trailing spaces and tabs on a sequence line were counted as bases, unlike samtools ([922a765](https://github.com/GMOD/faidx-js/commit/922a7652a195f58c99ca9cd7ebada2b7fef8b1dd))
+- A name was cut at a no-break or ideographic space, which samtools keeps ([7aa6618](https://github.com/GMOD/faidx-js/commit/7aa6618d407f05fb305e0eafeca8c40632a9be77))
+
+### Chores
+
+- Drop persisted checkout credentials and the publish job's cache ([9f13a5a](https://github.com/GMOD/faidx-js/commit/9f13a5a6af0c1ef895b2109db24b02e869ed4479))
+
+### Documentation
+
+- Trusted publishing adds provenance without a --provenance flag ([44e2e42](https://github.com/GMOD/faidx-js/commit/44e2e42c5596c8a636232b81bcf5ed6c45bb64fd))
+- Npm trust needs --allow-publish and npm 11.15 ([74b4690](https://github.com/GMOD/faidx-js/commit/74b46904fb544802bcbfeffc7cfb46eba85df689))
+
 ## [3.1.0](https://github.com/GMOD/faidx-js/compare/v3.0.1...v3.1.0) (2026-11-15)
 
 ### Bug Fixes
